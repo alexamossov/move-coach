@@ -1,0 +1,16 @@
+{
+  "name": "move-coach",
+  "private": true,
+  "description": "Chrome extension that rates your Chess.com moves like Game Review, with Stockfish running locally",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "test": "node tests/unit.cjs",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "screenshot": "node tests/e2e/run.mjs screenshot"
+  },
+  "devDependencies": {
+    "@puppeteer/browsers": "^3.3.3",
+    "puppeteer-core": "^26.3.0"
+  }
+}

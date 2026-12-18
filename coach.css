@@ -1,0 +1,114 @@
+#move-coach-panel {
+  position: fixed;
+  right: 16px;
+  top: 16px;
+  width: 270px;
+  max-height: 45vh;
+  display: flex;
+  flex-direction: column;
+  z-index: 10000;
+  background: rgba(30, 30, 30, 0.95);
+  color: #eee;
+  font: 13px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+#move-coach-panel .mc-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+}
+#move-coach-panel .mc-acc { font-weight: 500; opacity: 0.85; }
+#move-coach-panel .mc-list { overflow-y: auto; padding: 4px 0; }
+#move-coach-panel .mc-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+}
+#move-coach-panel .mc-num { opacity: 0.5; min-width: 30px; }
+#move-coach-panel .mc-note { margin-left: auto; opacity: 0.6; font-size: 11px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#move-coach-panel .mc-empty { padding: 8px 12px; opacity: 0.6; }
+.mc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mc-tag .mc-icon { width: 18px; height: 18px; }
+.mc-tag.mc-pending { opacity: 0.6; }
+.mc-badge {
+  position: absolute;
+  z-index: 1001;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+.mc-badge .mc-icon { width: 100%; height: 100%; }
+.mc-tag.mc-best { color: #96bc4b; }
+.mc-tag.mc-excellent { color: #96bc4b; }
+.mc-tag.mc-good { color: #97af8b; }
+.mc-tag.mc-inaccuracy { color: #f7c631; }
+.mc-tag.mc-mistake { color: #ffa459; }
+.mc-tag.mc-blunder { color: #fa412d; }
+.mc-tag.mc-miss { color: #ff7769; }
+.mc-tag.mc-error { color: #999; }
+.mc-tag.mc-brilliant { color: #26c2a3; }
+.mc-tag.mc-great { color: #749bbf; }
+.mc-tag.mc-book { color: #d5a47d; }
+.mc-tag.mc-forced { color: #96bc4b; }
+.mc-tag.mc-tricky { color: #8f7cf2; }
+
+/* Evaluation bar, sized like Chess.com's: a third of a square wide and a
+   ninth of a square left of the board (in % of the board's width). */
+#move-coach-eval {
+  position: absolute;
+  top: 0;
+  right: 101.4%;
+  width: 4.1%;
+  height: 100%;
+  background: #403d39;
+  border-radius: 3px;
+  overflow: hidden;
+  container-type: inline-size;
+  z-index: 1001;
+  pointer-events: none;
+}
+#move-coach-eval .mc-eval-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50%;
+  background: #fff;
+  transition: height 0.4s ease;
+}
+#move-coach-eval.mc-flipped .mc-eval-fill { top: 0; bottom: auto; }
+#move-coach-eval .mc-eval-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 700 33cqw/1 -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#move-coach-eval .mc-bottom { bottom: 1.2%; }
+#move-coach-eval .mc-top { top: 1.2%; }
+#move-coach-eval .mc-white { color: #403d39; }
+#move-coach-eval .mc-black { color: #fff; }
+
+/* Brilliant-move hint, under the panel's header */
+#move-coach-panel .mc-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(38, 194, 163, 0.18);
+  color: #26c2a3;
+  font-weight: 600;
+}
+#move-coach-panel .mc-hint .mc-icon { width: 18px; height: 18px; }
+#move-coach-panel .mc-hint b { color: #fff; }

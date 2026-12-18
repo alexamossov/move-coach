@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- Local stand-in for Chess.com's board DOM, for the end-to-end tests.
+     Mirrors what chess.com does: <wc-chess-board> with <div class="piece wp square-52">
+     children; each move is applied in a single task (one mutation batch). -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; background: #302e2b; font-family: sans-serif; }
+  wc-chess-board { display: block; position: relative; width: 640px; height: 640px; margin: 40px;
+    background: conic-gradient(#f0d9b5 25%, #b58863 0 50%, #f0d9b5 0 75%, #b58863 0) 0 0 / 160px 160px; }
+  .piece, .highlight { position: absolute; width: 12.5%; height: 12.5%; display: flex; align-items: center;
+    justify-content: center; font: 60px/1 "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif; }
+  .highlight { background: rgba(255, 255, 51, 0.4); }
+  .piece.w { color: #fff; text-shadow: 0 0 3px #000; } .piece.b { color: #000; }
+</style>
+<script src="chess.js"></script>
+</head>
+<body>
+<wc-chess-board class="board"></wc-chess-board>
+<script>
+  const board = document.querySelector("wc-chess-board");
+  const game = new ChessLib.Chess();
+  const els = {}; // square -> piece element
+  const glyph = (type) => "♚♛♜♝♞♟"["kqrbnp".indexOf(type)] + "\uFE0E";
+  const sqClass = (sq) => `square-${"abcdefgh".indexOf(sq[0]) + 1}${sq[1]}`;
+  function place(el, sq) {
+    el.className = el.className.replace(/\bsquare-\d\d\b/, "").trim() + " " + sqClass(sq);
+    const flipped = board.classList.contains("flipped");
+    let col = "abcdefgh".indexOf(sq[0]), row = 8 - Number(sq[1]);
+    if (flipped) { col = 7 - col; row = 7 - row; }
+    el.style.transform = `translate(${col * 100}%, ${row * 100}%)`;
+  }
+  function render() {
+    board.querySelectorAll(".piece, .highlight").forEach((e) => e.remove());
+    for (const k in els) delete els[k];
+    for (const row of game.board()) for (const p of row || []) {
+      if (!p) continue;
+      const el = document.createElement("div");
+      el.className = `piece ${p.color}${p.type} ${p.color}`;
+      el.textContent = glyph(p.type);
+      place(el, p.square);
+      board.appendChild(el);
+      els[p.square] = el;
+    }
+  }
+  function highlight(from, to) {
+    board.querySelectorAll(".highlight").forEach((e) => e.remove());
+    for (const sq of [from, to]) { const h = document.createElement("div"); h.className = "highlight " + sqClass(sq); place(h, sq); board.prepend(h); }
+  }
+  // Applies a move the way chess.com does: moves/removes the existing elements.
+  window.playMove = (uci) => {
+    const m = game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    const el = els[m.from];
+    if (m.captured) {
+      const capSq = m.isEnPassant() ? m.to[0] + m.from[1] : m.to;
+      els[capSq].remove(); delete els[capSq];
+    }
+    delete els[m.from]; els[m.to] = el; place(el, m.to);
+    if (m.promotion) {
+      el.className = el.className.replace(/\b(w|b)p\b/, m.color + m.promotion);
+      el.textContent = glyph(m.promotion);
+    }
+    if (m.isKingsideCastle() || m.isQueensideCastle()) {
+      const r = m.color === "w" ? "1" : "8";
+      const [rf, rt] = m.isKingsideCastle() ? ["h" + r, "f" + r] : ["a" + r, "d" + r];
+      const rook = els[rf]; delete els[rf]; els[rt] = rook; place(rook, rt);
+    }
+    highlight(m.from, m.to);
+    return m.san;
+  };
+  // Takeback: chess.com redraws the previous position.
+  window.undoMove = () => { game.undo(); render(); };
+  window.resetBoard = () => { game.reset(); render(); };
+  window.flipBoard = () => { board.classList.toggle("flipped"); render(); };
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Move Coach",
+  "version": "3.2.0",
+  "description": "Rates every move on a Chess.com board with Game Review's labels, using Stockfish running locally.",
+  "permissions": ["storage", "offscreen"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.chess.com/*"],
+      "js": ["vendor/chess.js", "game.js", "classify.js", "coach.js"],
+      "css": ["coach.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["icons/*.png"], "matches": ["https://www.chess.com/*"] }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "cross_origin_embedder_policy": { "value": "require-corp" },
+  "cross_origin_opener_policy": { "value": "same-origin" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Move Coach",
+    "default_icon": { "128": "icons/best.png" }
+  },
+  "icons": { "128": "icons/best.png" }
+}

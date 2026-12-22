@@ -51,7 +51,9 @@ await page.evaluate(() => window.undoMove());
 await sleep(300);
 await page.evaluate(() => window.undoMove());
 await sleep(1500);
-expect("takeback removes the last two moves", (await rows()).length === GAME.length - 2);
+// Until a move is played from there, a takeback looks like stepping back.
+const current = await page.$eval("#move-coach-panel .mc-current", (r) => r.innerText).catch(() => "");
+expect("takeback: the board's move is highlighted, later ones kept", (await rows()).length === GAME.length && /9…\s*c6/.test(current), current);
 const bar = await evalBar();
 expect("evaluation bar shows a score", !!bar?.score, JSON.stringify(bar));
 await page.evaluate(() => window.flipBoard());
@@ -66,6 +68,6 @@ await page.evaluate(() => {
 });
 await sleep(4000);
 const pending = await page.$("#move-coach-panel .mc-pending");
-expect("premove: both moves are rated", (await rows()).length === GAME.length && !pending);
+expect("premove: both moves are rated, replacing the ones taken back", (await rows()).length === GAME.length && (await rows())[0].includes("h6") && !pending);
 expect("no page errors", !errors.length, errors.join("; "));
 await browser.close();

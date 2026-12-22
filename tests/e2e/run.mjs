@@ -1,7 +1,7 @@
 // End-to-end tests: loads a copy of the extension into Chrome for Testing and
 // plays moves on a local page that imitates Chess.com's board. (Chess.com
 // blocks automated browsers, so the tests never touch the real site.)
-//   node tests/e2e/run.mjs [game] [hint] [screenshot]    default: game hint
+//   node tests/e2e/run.mjs [game] [hint] [review] [screenshot]    default: game hint review
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -13,13 +13,9 @@ import * as results from "./expect.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
 
-// The mock board twice: as an analysis page (where hints are always allowed)
-// and as a game against a player named TrainBot.
-const board = readFileSync(join(here, "mock/board.html"), "utf8");
-const opponent = '<div id="board-layout-player-top"><div data-test-element="user-tagline-username">TrainBot</div></div>';
+// The mock board, served as an analysis page.
 const pages = {
-  "/analysis.html": board,
-  "/game.html": board.replace("<body>", `<body>\n${opponent}`),
+  "/analysis.html": readFileSync(join(here, "mock/board.html"), "utf8"),
   "/chess.js": readFileSync(join(root, "vendor/chess.js")),
 };
 const server = createServer((req, res) => {
@@ -39,7 +35,7 @@ writeFileSync(join(ext, "manifest.json"), JSON.stringify(manifest, null, 2));
 process.env.EXT = ext;
 process.env.CHROME = await chromePath();
 try {
-  for (const name of process.argv.length > 2 ? process.argv.slice(2) : ["game", "hint"]) {
+  for (const name of process.argv.length > 2 ? process.argv.slice(2) : ["game", "hint", "review"]) {
     console.log(`\n=== ${name} ===`);
     await import(`./${name}.mjs`);
   }

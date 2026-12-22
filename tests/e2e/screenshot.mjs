@@ -1,5 +1,6 @@
-// Plays the Légal trap on the mock board and saves docs/screenshot.png for
-// the README:  node tests/e2e/run.mjs screenshot
+// Plays the Légal trap on the mock board, steps back to Black's blunder
+// 5...Bxd1?? and saves docs/screenshot.png for the README:
+//   node tests/e2e/run.mjs screenshot
 import puppeteer from "puppeteer-core";
 
 const MOVES = "e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5 g4d1 c4f7 e8e7 c3d5".split(" ");
@@ -23,6 +24,8 @@ for (const [i, uci] of MOVES.entries()) {
     i + 1
   );
 }
+await page.evaluate(() => window.viewMove(10));
+await page.waitForSelector("#move-coach-arrow");
 await new Promise((r) => setTimeout(r, 1000)); // let the evaluation bar finish moving
 await page.screenshot({ path: new URL("../../docs/screenshot.png", import.meta.url).pathname });
 console.log("saved docs/screenshot.png");

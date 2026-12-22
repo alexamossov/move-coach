@@ -1,6 +1,5 @@
-// Brilliant-move hints: shown in the panel and on the toolbar icon only on
-// your turn, and only against the bot named in the settings or on analysis
-// pages. The hinted move must then be rated Brilliant.
+// Brilliant-move hints: off until switched on, then shown in the panel and on
+// the toolbar icon on your turn. The hinted move must then be rated Brilliant.
 import puppeteer from "puppeteer-core";
 import { expect } from "./expect.mjs";
 
@@ -17,7 +16,7 @@ await sw.evaluate(() =>
   })
 );
 const settings = (values) => sw.evaluate((v) => chrome.storage.local.set(v), values);
-await settings({ enabled: true, opponentOnly: false, showHints: true, botName: "" });
+await settings({ enabled: true, opponentOnly: false }); // hints left at their default
 const page = await browser.newPage();
 
 const rated = (n) =>
@@ -26,15 +25,6 @@ const rated = (n) =>
     { timeout: 30000, polling: 100 },
     n
   );
-async function open(path) {
-  await page.goto(`http://127.0.0.1:8765/${path}`);
-  await page.waitForSelector("#move-coach-panel", { timeout: 15000 });
-  for (const uci of LEGAL_TRAP) {
-    await page.evaluate((u) => window.playMove(u), uci);
-    await sleep(150);
-  }
-  await rated(LEGAL_TRAP.length);
-}
 // `move` is the hint expected, or "" for none.
 async function check(label, move) {
   await sleep(300);
@@ -44,16 +34,19 @@ async function check(label, move) {
   expect(`${label}: ${move ? `hint ${move}` : "no hint"}`, ok, `panel "${hint}", badge "${badge}"`);
 }
 
-await open("game.html");
-await check("bot name not set", "");
-await settings({ botName: "trainbot" });
-await check("opponent is your bot (any capitals)", "Nxe5");
-await settings({ botName: "SomeoneElse" });
-await check("opponent isn't your bot", "");
-await settings({ botName: "TrainBot", showHints: false });
-await check("hints switched off", "");
+await page.goto("http://127.0.0.1:8765/analysis.html");
+await page.waitForSelector("#move-coach-panel", { timeout: 15000 });
+for (const uci of LEGAL_TRAP) {
+  await page.evaluate((u) => window.playMove(u), uci);
+  await sleep(150);
+}
+await rated(LEGAL_TRAP.length);
+await check("hints not switched on yet", "");
 await settings({ showHints: true });
 await check("hints switched on", "Nxe5");
+await settings({ showHints: false });
+await check("hints switched off", "");
+await settings({ showHints: true });
 
 await page.evaluate(() => window.playMove("f3e5"));
 await rated(LEGAL_TRAP.length + 1);
@@ -67,8 +60,4 @@ await check("board flipped, so you are Black", "");
 await page.evaluate(() => window.flipBoard());
 await settings({ enabled: false });
 await check("rating switched off", "");
-
-await settings({ enabled: true, botName: "" });
-await open("analysis.html");
-await check("analysis board, no bot name needed", "Nxe5");
 await browser.close();

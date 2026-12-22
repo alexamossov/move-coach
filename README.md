@@ -2,7 +2,7 @@
 
 A Chrome extension that labels every move on a [Chess.com](https://www.chess.com) board the way Game Review does (Brilliant, Great Find, Best … Mistake, Blunder), live, while the game is played. Stockfish 19 runs inside your browser: no server, no account, no subscription.
 
-![Move Coach rating the Légal trap on a test board: move list with labels, accuracy, evaluation bar and a label icon on the board](docs/screenshot.png)
+![Move Coach on a test board, stepped back to Black's blunder in the Légal trap: labelled moves, accuracy, evaluation bar, the label on the board and a green arrow for the best move](docs/screenshot.png)
 
 > [!WARNING]
 > **Fair play.** Engine help during a game against another person is cheating under Chess.com's Fair Play Policy and gets accounts closed. Move Coach is meant for games against computers or your own bot, the analysis board and reviewing finished games.
@@ -10,12 +10,12 @@ A Chrome extension that labels every move on a [Chess.com](https://www.chess.com
 ## Features
 
 - **Live move labels**: all twelve Game Review classifications, in a panel and as an icon on the square the piece moved to.
+- **Best-move arrows**: step back through the moves, and wherever the move played wasn't the best, a green arrow shows what was, as in Game Review. The move you're looking at is highlighted in the panel.
 - **Evaluation bar** beside the board, turning with it when the board is flipped.
 - **Accuracy** for both sides, with Lichess's formula.
 - **Opening book** from the Lichess masters database, with opening names.
-- **Brilliant move hints**: when you have a Brilliant move, the panel names it and the toolbar icon shows **!!**. Only in games against your own bot (its username goes in the settings), Chess.com's computer games and the analysis board.
 - **Fast**: while you think, the engine already analyses the replies it expects, so most moves are labelled within a few dozen milliseconds.
-- Follows takebacks, premoves, flipped boards and stepping through the move list.
+- Follows takebacks, premoves, flipped boards and stepping through the move list, also in a game it joined partway (stepping back fills in the earlier moves).
 
 ## Install
 
@@ -32,8 +32,6 @@ Needs Chrome 116 or newer. To update, replace the folder (or `git pull`), click 
 | Rate moves | Turns Move Coach on or off. |
 | Only rate opponent | Labels only the moves of the side at the top of the board. Your own moves still update the evaluation bar. |
 | Evaluation bar | Shows or hides the bar. |
-| Brilliant move hints | Shows or hides the hints. |
-| Your bot's username | The Chess.com account the hints work against. Capitals don't matter. |
 
 ## How moves are labelled
 
@@ -71,8 +69,8 @@ Chess.com tab                    extension
 └─────────────┘  analysis └───────────────┘        └─────────────────────────────┘
 ```
 
-- **game.js** reads the pieces from Chess.com's board element and works out which legal move (or pair of moves, for premoves) led there with chess.js, so castling rights, en passant and move numbers stay right, and takebacks are recognised.
-- **coach.js** asks for each move's analysis, labels it with **classify.js** and draws the panel, board icon, evaluation bar and hints.
+- **game.js** reads the pieces from Chess.com's board element and works out which legal move (or pair of moves, for premoves) led there with chess.js, so castling rights, en passant and move numbers stay right. It tells stepping back through the move list apart from new moves, and recognises takebacks.
+- **coach.js** asks for each move's analysis, labels it with **classify.js** and draws the panel, board icon, best-move arrow and evaluation bar.
 - **engine.js** runs Stockfish in an offscreen extension page, because Chess.com's page can't run the WebAssembly engine itself. It uses several threads when it can, caches results per position, and while idle pre-analyses the two replies it expects next.
 - **book.js** asks the Lichess masters explorer whether a move is book, and falls back to `openings.json` when Lichess can't be reached.
 
@@ -82,7 +80,7 @@ There's no build step: Chrome runs the extension straight from this folder. Afte
 
 ```sh
 npm install
-npm test             # unit tests: game tracking, sacrifices, brilliant hints
+npm test             # unit tests: game tracking and move labels
 npm run test:e2e     # loads the extension into Chrome for Testing and plays test games
 npm run icons        # redraws icons/*.png
 npm run screenshot   # redraws docs/screenshot.png

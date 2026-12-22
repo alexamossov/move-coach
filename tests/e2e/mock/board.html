@@ -23,6 +23,7 @@
   const board = document.querySelector("wc-chess-board");
   const game = new ChessLib.Chess();
   const els = {}; // square -> piece element
+  let view = null; // the position shown while stepping back through the moves
   const glyph = (type) => "♚♛♜♝♞♟"["kqrbnp".indexOf(type)] + "\uFE0E";
   const sqClass = (sq) => `square-${"abcdefgh".indexOf(sq[0]) + 1}${sq[1]}`;
   function place(el, sq) {
@@ -35,7 +36,8 @@
   function render() {
     board.querySelectorAll(".piece, .highlight").forEach((e) => e.remove());
     for (const k in els) delete els[k];
-    for (const row of game.board()) for (const p of row || []) {
+    const shown = view ?? game;
+    for (const row of shown.board()) for (const p of row || []) {
       if (!p) continue;
       const el = document.createElement("div");
       el.className = `piece ${p.color}${p.type} ${p.color}`;
@@ -44,6 +46,8 @@
       board.appendChild(el);
       els[p.square] = el;
     }
+    const last = shown.history({ verbose: true }).at(-1); // chess.com highlights the last move shown
+    if (last) highlight(last.from, last.to);
   }
   function highlight(from, to) {
     board.querySelectorAll(".highlight").forEach((e) => e.remove());
@@ -71,8 +75,18 @@
     return m.san;
   };
   // Takeback: chess.com redraws the previous position.
-  window.undoMove = () => { game.undo(); render(); };
-  window.resetBoard = () => { game.reset(); render(); };
+  window.undoMove = () => { view = null; game.undo(); render(); };
+  window.resetBoard = () => { view = null; game.reset(); render(); };
+  // Clicking a move in the move list: chess.com draws that position, and the game goes on.
+  window.viewMove = (ply) => {
+    const moves = game.history();
+    view = null;
+    if (ply < moves.length) {
+      view = new ChessLib.Chess();
+      moves.slice(0, ply).forEach((san) => view.move(san));
+    }
+    render();
+  };
   window.flipBoard = () => { board.classList.toggle("flipped"); render(); };
   render();
 </script>
